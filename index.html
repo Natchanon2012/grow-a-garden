@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Farmer Tycoon - by ธรรมนูญ & ณัฐชนน</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👨‍🌾</text></svg>">
+    
+    <style>
+        :root { --primary: #4caf50; --dark: #2e7d32; --light: #e8f5e9; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: var(--light); display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
+
+        /* สไตล์หน้าจอ (Screens) */
+        .screen { display: none; width: 100%; max-width: 550px; text-align: center; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .screen.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ปุ่มหลัก */
+        .btn { padding: 12px 25px; margin: 10px; border: none; border-radius: 50px; background: var(--primary); color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; width: 200px; }
+        .btn:hover { background: var(--dark); transform: scale(1.05); }
+        .btn-secondary { background: #9e9e9e; }
+        .btn-secondary:hover { background: #616161; }
+
+        /* สถิติเกม (เงิน, เลเวล, XP) */
+        .stats-box { background: #f9f9f9; padding: 15px; border-radius: 15px; margin-bottom: 15px; display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; }
+        .money { font-size: 24px; color: #2e7d32; font-weight: bold; }
+        .level-info { font-size: 16px; font-weight: bold; }
+        .xp-container { width: 100%; height: 8px; background: #ddd; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+        .xp-bar { height: 100%; background: #2196f3; width: 0%; transition: 0.3s; }
+
+        /* ร้านค้า */
+        .shop { background: #fff; padding: 10px; border-radius: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #eee; }
+        .shop h3 { margin: 5px 0 10px 0; font-size: 16px; color: #555;}
+        .shop-btn { padding: 8px 12px; margin: 5px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; font-size: 14px; transition: 0.2s; }
+        .shop-btn.active { border-color: #4caf50; background: #e8f5e9; font-weight: bold; }
+        .shop-btn:disabled { background: #eee; color: #999; cursor: not-allowed; border-color: #ccc; }
+
+        /* แปลงผัก */
+        .farm-grid { display: grid; grid-template-columns: repeat(3, 100px); gap: 12px; justify-content: center; margin-bottom: 20px; }
+        .plot { width: 100px; height: 100px; background: #795548; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 40px; cursor: pointer; border: 3px solid #5d4037; user-select: none; transition: 0.1s;}
+        .plot:hover { filter: brightness(1.1); transform: scale(1.05); }
+        .plot.ready { background: #aed581; border-color: #8bc34a; }
+
+        .dev-info { text-align: left; background: #f5f5f5; padding: 20px; border-radius: 10px; line-height: 1.6; font-size: 15px; border-left: 5px solid var(--primary); }
+        .dev-info ul { padding-left: 20px; }
+        .reset-btn { margin-top: 15px; background: #ff5252; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <div id="screen-menu" class="screen active">
+        <h1 style="font-size: 36px; margin-bottom: 5px;">👨‍🌾 Farmer Tycoon</h1>
+        <p style="color: #666; margin-bottom: 25px;">สุดยอดเกมทำฟาร์มแห่งปี!</p>
+        <button class="btn" onclick="showScreen('screen-game')">▶️ เข้าสู่ฟาร์ม</button><br>
+        <button class="btn btn-secondary" onclick="showScreen('screen-dev')">ℹ️ ข้อมูลผู้พัฒนา</button>
+    </div>
+
+    <div id="screen-dev" class="screen">
+        <h2>👨‍💻 ข้อมูลผู้พัฒนาเกม</h2>
+        <div class="dev-info">
+            <p><strong>ผู้จัดทำ:</strong></p>
+            <ul>
+                <li>ด.ช.ธรรมนูญ สนิทพันธ์ ชั้น ม.2/2 เลขที่ 5</li>
+                <li>ด.ช.ณัฐชนน ก๊กรัมย์ ชั้น ม.2/4 เลขที่ 18</li>
+            </ul>
+            <p><strong>รายละเอียดโปรเจกต์:</strong></p>
+            <p style="font-size: 13px; color: #555;">เกมจำลองการทำฟาร์ม สร้างด้วย HTML, CSS และ JavaScript พร้อมระบบเซฟเกม ร้านค้า และการอัปเลเวล (Single Page Application)</p>
+        </div>
+        <br>
+        <button class="btn btn-secondary" onclick="showScreen('screen-menu')">กลับหน้าหลัก</button>
+        <br><br>
+        <button class="reset-btn" onclick="resetGame()">ลบเซฟเริ่มใหม่ทั้งหมด</button>
+    </div>
+
+    <div id="screen-game" class="screen">
+        
+        <div class="stats-box">
+            <div class="money">💰 <span id="money">20</span> ฿</div>
+            <div class="level-info">⭐ เลเวล <span id="level">1</span></div>
+            <div class="xp-container"><div id="xp-bar" class="xp-bar"></div></div>
+        </div>
+
+        <div class="shop">
+            <h3>🛒 ร้านค้าเมล็ดพันธุ์</h3>
+            <button class="shop-btn active" onclick="selectSeed(0)" id="seed-0">🍎 แอปเปิ้ล (5฿)</button>
+            <button class="shop-btn" onclick="selectSeed(1)" id="seed-1">🔒 เลเวล 2</button>
+            <button class="shop-btn" onclick="selectSeed(2)" id="seed-2">🔒 เลเวล 4</button>
+        </div>
+
+        <div class="farm-grid" id="farm"></div>
+
+        <button class="btn btn-secondary" style="width:120px; font-size:14px; padding: 10px;" onclick="showScreen('screen-menu')">กลับหน้าเมนู</button>
+    </div>
+
+    <script>
+        // --- 1. ระบบสลับหน้าจอ ---
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // --- 2. ข้อมูลเกมและพืช ---
+        let money = 20;
+        let level = 1;
+        let xp = 0;
+        let nextXp = 100;
+        let selectedSeed = 0;
+        
+        const crops = [
+            { id: 0, icon: "🍎", name: "แอปเปิ้ล", cost: 5, reward: 20, xpGain: 20, reqLevel: 1, stages: ["", "🌱", "🌿", "🍎"] },
+            { id: 1, icon: "🥕", name: "แครอท", cost: 10, reward: 50, xpGain: 40, reqLevel: 2, stages: ["", "🌱", "🌿", "🥕"] },
+            { id: 2, icon: "💎", name: "อัญมณี", cost: 50, reward: 300, xpGain: 150, reqLevel: 4, stages: ["", "✨", "💫", "💎"] }
+        ];
+
+        let plots = Array(9).fill(null).map(() => ({ stage: 0, type: 0 }));
+        const farm = document.getElementById('farm');
+
+        // --- 3. เลือกร้านค้า ---
+        function selectSeed(id) {
+            if (level < crops[id].reqLevel) return;
+            selectedSeed = id;
+            document.querySelectorAll('.shop-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('seed-' + id).classList.add('active');
+        }
+
+        // --- 4. โหลด & เซฟเกม ---
+        function loadGame() {
+            const saved = localStorage.getItem('farmerSaveFull');
+            if (saved) {
+                const data = JSON.parse(saved);
+                money = data.money || 20;
+                level = data.level || 1;
+                xp = data.xp || 0;
+                nextXp = data.nextXp || 100;
+                plots = data.plots || Array(9).fill(null).map(() => ({ stage: 0, type: 0 }));
+                
+                plots.forEach((p, i) => {
+                    if (p.stage === 1 || p.stage === 2) startGrowing(i);
+                });
+            }
+        }
+
+        function saveGame() {
+            localStorage.setItem('farmerSaveFull', JSON.stringify({money, level, xp, nextXp, plots}));
+        }
+
+        // --- 5. อัปเดตหน้าจอ ---
+        function updateUI() {
+            document.getElementById('money').innerText = money;
+            document.getElementById('level').innerText = level;
+            document.getElementById('xp-bar').style.width = (xp / nextXp * 100) + '%';
+
+            crops.forEach(c => {
+                let btn = document.getElementById('seed-' + c.id);
+                if (level >= c.reqLevel) {
+                    btn.disabled = false;
+                    btn.innerText = `${c.icon} ${c.name} (ทุน ${c.cost}฿)`;
+                } else {
+                    btn.disabled = true;
+                    btn.innerText = `🔒 เลเวล ${c.reqLevel}`;
+                    if (selectedSeed === c.id) selectSeed(0);
+                }
+            });
+
+            farm.innerHTML = '';
+            plots.forEach((p, i) => {
+                const div = document.createElement('div');
+                div.className = 'plot' + (p.stage === 3 ? ' ready' : '');
+                div.innerText = crops[p.type].stages[p.stage];
+                div.onclick = () => interact(i);
+                farm.appendChild(div);
+            });
+            
+            saveGame();
+        }
+
+        // --- 6. ระบบคำนวณ XP ---
+        function gainXp(amount) {
+            xp += amount;
+            if (xp >= nextXp) {
+                xp -= nextXp;
+                level++;
+                nextXp = Math.floor(nextXp * 1.5);
+                alert(`🎉 เลเวลอัปเป็นเลเวล ${level} แล้ว! เช็คร้านค้าเลย!`);
+            }
+        }
+
+        // --- 7. ปลูกและเก็บเกี่ยว ---
+        function interact(i) {
+            let p = plots[i];
+            if (p.stage === 0) {
+                let cropToPlant = crops[selectedSeed];
+                if (money >= cropToPlant.cost) {
+                    money -= cropToPlant.cost;
+                    p.type = selectedSeed;
+                    p.stage = 1;
+                    updateUI();
+                    startGrowing(i);
+                } else {
+                    alert("เงินไม่พอซื้อเมล็ดพันธุ์นี้!");
+                }
+            } else if (p.stage === 3) {
+                let harvestedCrop = crops[p.type];
+                money += harvestedCrop.reward;
+                gainXp(harvestedCrop.xpGain);
+                p.stage = 0; 
+                updateUI();
+            }
+        }
+
+        function startGrowing(i) {
+            let timer = setInterval(() => {
+                if (plots[i].stage > 0 && plots[i].stage < 3) {
+                    plots[i].stage++;
+                    updateUI();
+                } else {
+                    clearInterval(timer);
+                }
+            }, 2000);
+        }
+
+        // --- 8. ลบเซฟ ---
+        function resetGame() {
+            if(confirm("ลบข้อมูลและกลับไปนับหนึ่งใหม่ แน่ใจนะ?")) {
+                localStorage.removeItem('farmerSaveFull');
+                location.reload();
+            }
+        }
+
+        loadGame();
+        updateUI();
+    </script>
+</body>
+</html>
